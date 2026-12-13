@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Montserrat';font-weight:900;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'InterTight';font-weight:800;src:url(fonts/inter-tight-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-weight:600;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07080d}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#07080d;font-family:'Montserrat','InterTight',sans-serif}
+#cameraRig{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
+#bgWrap{position:absolute;inset:0;overflow:hidden}
+.bgLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%;transform-origin:50% 44%;opacity:0}
+#bgCitadel{opacity:1}
+#moodOverlay{position:absolute;inset:0;background:radial-gradient(circle at 50% 54%,rgba(234,88,12,.36) 0%,rgba(14,8,12,.32) 65%,rgba(5,4,8,.48) 100%);opacity:0;pointer-events:none}
+#greenOverlay{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(34,197,94,.36) 0%,rgba(5,46,22,.28) 62%,rgba(4,8,10,.46) 100%);opacity:0;pointer-events:none}
+#boomFlash{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.96) 0%,rgba(250,204,21,.62) 34%,rgba(34,197,94,0) 74%);opacity:0;pointer-events:none}
+svg#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,5,10,.34) 0%,rgba(6,5,10,0) 15%,rgba(6,5,10,0) 76%,rgba(6,5,10,.28) 90%,rgba(6,5,10,.52) 100%);pointer-events:none}
+.handle{position:absolute;left:0;width:1080px;top:156px;text-align:center;font:600 20px/1 'Poppins',sans-serif;letter-spacing:.06em;color:rgba(254,240,199,.68);pointer-events:none}
+#seriesBadge{position:absolute;left:50%;top:210px;transform:translate(-50%,-50%);background:rgba(9,11,18,.88);border:3px solid #4ade80;border-radius:999px;padding:8px 24px;color:#bbf7d0;font:800 21px/1 'InterTight',sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.callout{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%) scale(0);padding:12px 34px;border-radius:10px;font:900 38px/1 'Montserrat','InterTight',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;visibility:hidden;pointer-events:none}
+#kontrolCallout{background:#2e1065;border:5px solid #ef4444;color:#fca5a5;box-shadow:0 0 34px rgba(239,68,68,.60),0 10px 24px rgba(0,0,0,.85)}
+#kebebasanCallout{background:#052e16;border:5px solid #4ade80;color:#fef08a;box-shadow:0 0 36px rgba(74,222,128,.65),0 10px 24px rgba(0,0,0,.85)}
+#loomCallout{background:#7c2d12;border:5px solid #facc15;color:#fef08a;box-shadow:0 0 38px rgba(249,115,22,.80),0 10px 24px rgba(0,0,0,.85)}
+#opsi3Callout{background:#064e3b;border:5px solid #facc15;color:#ffffff;box-shadow:0 0 38px rgba(52,211,153,.72),0 10px 24px rgba(0,0,0,.85)}
+#godCallout{background:#052e16;border:5px solid #facc15;color:#fef08a;box-shadow:0 0 42px rgba(250,204,21,.75),0 10px 24px rgba(0,0,0,.85)}
+#doomCallout{background:#090b12;border:5px solid #22c55e;color:#4ade80;box-shadow:0 0 40px rgba(34,197,94,.72),0 10px 24px rgba(0,0,0,.85)}
+#part3Callout{background:#14532d;border:5px solid #facc15;color:#fef08a;box-shadow:0 0 38px rgba(250,204,21,.68),0 10px 24px rgba(0,0,0,.85)}
+#duelBadgeWrap{position:absolute;left:0;width:1080px;top:300px;display:flex;justify-content:center;align-items:center;gap:22px;opacity:0;pointer-events:none}
+.duelPill{padding:10px 24px;border-radius:10px;font:900 30px/1 'Montserrat','InterTight',sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 20px rgba(0,0,0,.75)}
+.duelLeft{background:#3b0764;border:4px solid #f87171;color:#fecaca}
+.duelVs{font:900 32px/1 'Montserrat',sans-serif;color:#fef08a;text-shadow:0 3px 10px #000}
+.duelRight{background:#052e16;border:4px solid #4ade80;color:#bbf7d0}
+#captions{position:absolute;left:0;width:1080px;top:1250px;padding:0 110px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;text-align:center;line-height:1.18;pointer-events:none}
+.word{display:inline-block;font:900 58px/1.15 'Montserrat','InterTight',sans-serif;color:rgba(226,232,240,.66);text-shadow:0 4px 16px rgba(0,0,0,.98),-3px -3px 0 #07070c,3px -3px 0 #07070c,-3px 3px 0 #07070c,3px 3px 0 #07070c;transform-origin:50% 60%}
+.word.spoken{color:#ffffff}
+.word.hl.spoken{color:#fef08a;text-shadow:0 0 22px rgba(250,204,21,.68),0 4px 16px rgba(0,0,0,.98),-3px -3px 0 #07070c,3px -3px 0 #07070c,-3px 3px 0 #07070c,3px 3px 0 #07070c}
+.word.pink.spoken{color:#fb7185;text-shadow:0 0 24px rgba(244,63,94,.75),0 4px 16px rgba(0,0,0,.98),-3px -3px 0 #07070c,3px -3px 0 #07070c,-3px 3px 0 #07070c,3px 3px 0 #07070c}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
+
+  <div id="cameraRig">
+    <div id="bgWrap">
+      <img id="bgCitadel" class="bgLayer" src="bg_citadel.jpg" alt="" />
+      <img id="bgTVA" class="bgLayer" src="bg_tva_office.jpg" alt="" />
+      <img id="bgLoom" class="bgLayer" src="bg_temporal_loom.jpg" alt="" />
+      <img id="bgYggdrasil" class="bgLayer" src="bg_yggdrasil.jpg" alt="" />
+    </div>
+    <div id="moodOverlay"></div>
+    <div id="greenOverlay"></div>
+
+    <svg id="stage" viewBox="0 0 1080 1920">
+      <defs>
+        <pattern id="halftoneDark" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <circle cx="6" cy="6" r="2.1" fill="#06080c" opacity=".30"/>
+        </pattern>
+        <pattern id="halftoneLight" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <circle cx="5" cy="5" r="1.6" fill="#0f172a" opacity=".22"/>
+        </pattern>
+        <pattern id="crtScanlines" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="8" height="3" fill="#000000" opacity=".28"/>
+        </pattern>
+        <filter id="glowBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+        <filter id="softBlur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+
+        <linearGradient id="shaftGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="28%" stop-color="#ffffff" stop-opacity=".24"/>
+          <stop offset="72%" stop-color="#ffffff" stop-opacity=".14"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <!-- Retro TVA CRT Monitor gradients -->
+        <linearGradient id="crtBrassGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
+        <linearGradient id="crtBodyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dfd5bc"/><stop offset="52%" stop-color="#9e937c"/><stop offset="100%" stop-color="#4e4739"/></linearGradient>
+        <radialGradient id="crtGlassGrad" cx="50%" cy="48%" r="60%"><stop offset="0%" stop-color="#221e14"/><stop offset="65%" stop-color="#11100b"/><stop offset="100%" stop-color="#050504"/></radialGradient>
+        <radialGradient id="crtAlertGrad" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#ef4444" stop-opacity=".50"/><stop offset="65%" stop-color="#dc2626" stop-opacity=".24"/><stop offset="100%" stop-color="#991b1b" stop-opacity="0"/></radialGradient>
+        <clipPath id="crtScreenClip">
+          <path d="M-330,-152 C-140,-174 140,-174 330,-152 C356,-148 364,-90 364,0 C364,90 356,148 330,152 C140,174 -140,174 -330,152 C-356,148 -364,90 -364,0 C-364,-90 -356,-148 -330,-152 Z"/>
+        </clipPath>
+
+        <!-- He Who Remains gradients -->
+        <linearGradient id="hwrPlum" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b21a8"/><stop offset="55%" stop-color="#3b0764"/><stop offset="100%" stop-color="#1e0536"/></linearGradient>
+        <linearGradient id="hwrGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+        <linearGradient id="hwrSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#854d27"/><stop offset="60%" stop-color="#6b3e26"/><stop offset="100%" stop-color="#4a2816"/></linearGradient>
+        <radialGradient id="hwrTempGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#f59e0b" stop-opacity=".8"/><stop offset="100%" stop-color="#d97706" stop-opacity="0"/></radialGradient>
+
+        <!-- Loki gradients -->
+        <linearGradient id="lokiGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#16a34a"/><stop offset="60%" stop-color="#14532d"/><stop offset="100%" stop-color="#052e16"/></linearGradient>
+        <linearGradient id="lokiGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+        <radialGradient id="lokiTimelineGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#bbf7d0"/><stop offset="50%" stop-color="#22c55e" stop-opacity=".8"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+
+        <!-- Doctor Doom gradients (Avengers: Doomsday cliffhanger!) -->
+        <linearGradient id="doomCloak" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1b5e36"/><stop offset="60%" stop-color="#114024"/><stop offset="100%" stop-color="#082413"/></linearGradient>
+        <linearGradient id="doomTunic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e6b3d"/><stop offset="65%" stop-color="#134829"/><stop offset="100%" stop-color="#0b2c19"/></linearGradient>
+        <linearGradient id="doomSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#8b95a5"/><stop offset="100%" stop-color="#4b5563"/></linearGradient>
+        <radialGradient id="doomOrb" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="30%" stop-color="#fef08a"/><stop offset="70%" stop-color="#22c55e" stop-opacity=".78"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+      </defs>
+
+      <!-- Radial comic god rays & diagonal volumetric light shafts -->
+      <g id="godRays" transform="translate(540,680)" opacity=".55"></g>
+      <g id="lightShafts" opacity=".75">
+        <polygon class="shaftBeam" points="80,-160 280,-160 660,1850 410,1850" fill="url(#shaftGrad)" opacity=".55"/>
+        <polygon class="shaftBeam" points="390,-160 560,-160 920,1850 710,1850" fill="url(#shaftGrad)" opacity=".42"/>
+        <polygon class="shaftBeam" points="740,-160 880,-160 320,1850 120,1850" fill="url(#shaftGrad)" opacity=".36"/>
+        <polygon class="shaftBeam" points="-120,-160 40,-160 460,1850 240,1850" fill="url(#shaftGrad)" opacity=".30"/>
+      </g>
+
+      <!-- Rich Time-Sand background particles -->
+      <g id="particles"></g>
+
+      <!-- TIMELINE STRANDS LAYER -->
+      <g id="timelineLayer">
+        <!-- Golden single Sacred Timeline -->
+        <g id="sacredGroup" opacity="0">
+          <path d="M-40,630 C240,605 840,655 1120,625" fill="none" stroke="#f59e0b" stroke-width="26" opacity=".32" filter="url(#glowBlur)"/>
+          <path d="M-40,630 C240,605 840,655 1120,625" fill="none" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-40,630 C240,605 840,655 1120,625" fill="none" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- Glowing Emerald Yggdrasil Strands surging from Loki -->
+        <g id="yggdrasilStrands" opacity="0">
+          <path class="yggPath" d="M540,860 C540,670 400,450 200,230" fill="none" stroke="#22c55e" stroke-width="20" opacity=".36" filter="url(#glowBlur)"/>
+          <path class="yggPath" d="M540,860 C540,670 680,450 880,230" fill="none" stroke="#22c55e" stroke-width="20" opacity=".36" filter="url(#glowBlur)"/>
+          <path class="yggPath" d="M540,860 C540,670 400,450 200,230" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+          <path class="yggPath" d="M540,860 C540,670 680,450 880,230" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+          <path class="yggPath" d="M540,860 C505,630 490,420 410,200" fill="none" stroke="#facc15" stroke-width="6.5" stroke-linecap="round"/>
+          <path class="yggPath" d="M540,860 C575,630 590,420 670,200" fill="none" stroke="#facc15" stroke-width="6.5" stroke-linecap="round"/>
+          <path class="yggPath" d="M390,550 C250,500 130,515 10,460" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/>
+          <path class="yggPath" d="M690,550 C830,500 950,515 1070,460" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- RETRO TVA CRT MONITOR OVERLOAD (7.8s - 12.2s) -->
+      <g transform="translate(540,740)">
+        <g id="tvaMonitorRig" opacity="0">
+          <rect x="-190" y="-440" width="16" height="215" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="6"/>
+          <rect x="174" y="-440" width="16" height="215" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="6"/>
+          <path d="M-388,-16 C-388,-178 -292,-248 0,-248 C292,-248 388,-178 388,-16" fill="none" stroke="url(#crtBrassGrad)" stroke-width="24" stroke-linecap="round"/>
+          <path d="M-388,-16 C-388,-178 -292,-248 0,-248 C292,-248 388,-178 388,-16" fill="none" stroke="#08090d" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-372,-188 C-160,-220 160,-220 372,-188 C412,-182 426,-110 426,0 C426,110 412,182 372,188 C160,220 -160,220 -372,188 C-412,182 -426,110 -426,0 C-426,-110 -412,-182 -372,-188 Z" fill="url(#crtBodyGrad)" stroke="#08090d" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M-372,-188 C-160,-220 160,-220 372,-188 C412,-182 426,-110 426,0 C426,110 412,182 372,188 C160,220 -160,220 -372,188 C-412,182 -426,110 -426,0 C-426,-110 -412,-182 -372,-188 Z" fill="url(#halftoneLight)"/>
+          <rect x="-438" y="-28" width="24" height="56" rx="8" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="6"/>
+          <rect x="414" y="-28" width="24" height="56" rx="8" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="6"/>
+          <rect x="-78" y="196" width="156" height="42" rx="12" fill="#292524" stroke="#08090d" stroke-width="7"/>
+          <circle cx="-44" cy="217" r="10" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="4"/>
+          <circle cx="0" cy="217" r="10" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="4"/>
+          <circle cx="44" cy="217" r="10" fill="url(#crtBrassGrad)" stroke="#08090d" stroke-width="4"/>
+          <circle id="crtLed" cx="310" cy="176" r="10" fill="#ef4444" stroke="#08090d" stroke-width="4" opacity=".5"/>
+          <g clip-path="url(#crtScreenClip)">
+            <rect x="-400" y="-210" width="800" height="420" fill="url(#crtGlassGrad)"/>
+            <rect id="crtAlertGlow" x="-400" y="-210" width="800" height="420" fill="url(#crtAlertGrad)" opacity="0"/>
+            <path d="M-370,-62 Q0,-70 370,-62" fill="none" stroke="#f87171" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-370,62 Q0,70 370,62" fill="none" stroke="#f87171" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-370,0 C-180,-8 120,10 370,0" fill="none" stroke="#fef08a" stroke-width="7" stroke-linecap="round"/>
+            <path class="crtBranch" d="M-240,-2 C-170,-16 -105,-54 -30,-118" fill="none" stroke="#fb923c" stroke-width="6" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M-190,2 C-120,26 -45,58 35,126" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M-140,-4 C-60,-34 10,-94 110,-138" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M-95,3 C-10,36 70,82 155,142" fill="none" stroke="#fb923c" stroke-width="6" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M-40,-3 C40,-28 120,-68 225,-124" fill="none" stroke="#f97316" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M-20,3 C65,24 145,60 250,118" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M35,-2 C110,-36 185,-94 295,-140" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M55,4 C135,34 215,92 315,136" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M110,-3 C185,-22 255,-56 348,-102" fill="none" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <path class="crtBranch" d="M125,3 C200,26 268,62 352,96" fill="none" stroke="#f97316" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="500" stroke-dashoffset="500"/>
+            <text x="275" y="132" fill="#f59e0b" font-family="InterTight,sans-serif" font-weight="800" font-size="22" letter-spacing="2" opacity=".75">TVA</text>
+            <rect x="-400" y="-210" width="800" height="420" fill="url(#crtScanlines)"/>
+          </g>
+          <path d="M-330,-152 C-140,-174 140,-174 330,-152 C356,-148 364,-90 364,0 C364,90 356,148 330,152 C140,174 -140,174 -330,152 C-356,148 -364,90 -364,0 C-364,-90 -356,-148 -330,-152 Z" fill="none" stroke="#08090d" stroke-width="8"/>
+        </g>
+      </g>
+
+      <!-- CHARACTER STAGE (anchored at 540, 825) -->
+      <g transform="translate(540,825)">
+
+        <!-- 1. HE WHO REMAINS RIG -->
+        <g id="hwrRig" opacity="1">
+          <path d="M-162,-125 C-226,85 -270,380 -295,695 L295,695 C270,380 226,85 162,-125 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="9"/>
+          <path d="M-162,-125 C-226,85 -270,380 -295,695 L295,695 C270,380 226,85 162,-125 Z" fill="url(#halftoneDark)"/>
+          <path d="M-154,-114 C-212,90 -254,380 -280,682" fill="none" stroke="#eab308" stroke-width="4.5" opacity=".75"/>
+          <path d="M-110,-124 L-134,-184 C-78,-194 78,-194 134,-184 L110,-124 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8" stroke-linejoin="round"/>
+          <rect x="-106" y="210" width="84" height="465" rx="26" fill="#1e293b" stroke="#08090d" stroke-width="8"/>
+          <rect x="22" y="210" width="84" height="465" rx="26" fill="#1e293b" stroke="#08090d" stroke-width="8"/>
+          <g id="hwrTorso">
+            <path d="M-38,-156 L38,-156 L46,-116 L-46,-116 Z" fill="url(#hwrSkin)" stroke="#08090d" stroke-width="7"/>
+            <path d="M-128,200 L128,200 L144,445 C48,472 -48,472 -144,445 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+            <path d="M-136,-125 L136,-125 L128,208 L-128,208 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+            <path d="M-136,-125 L136,-125 L128,208 L-128,208 Z" fill="url(#halftoneDark)"/>
+            <path d="M-54,-138 L0,-102 L54,-138 L66,-112 L0,-68 L-66,-112 Z" fill="url(#hwrGold)" stroke="#08090d" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M-82,-125 L0,52 L82,-125" fill="none" stroke="url(#hwrGold)" stroke-width="9" stroke-linejoin="round"/>
+            <line x1="0" y1="52" x2="0" y2="168" stroke="#eab308" stroke-width="5" opacity=".7"/>
+            <rect x="-132" y="166" width="264" height="44" rx="8" fill="url(#hwrGold)" stroke="#08090d" stroke-width="7"/>
+            <polygon points="-28,210 28,210 20,395 0,418 -20,395" fill="url(#hwrGold)" stroke="#08090d" stroke-width="6"/>
+          </g>
+          <g transform="translate(-134,-92)">
+            <g id="hwrLS">
+              <path d="M-22,-16 C-34,-8 -34,32 -30,148 C-28,172 16,172 18,148 C22,32 16,-16 -22,-16 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+              <path d="M-22,-16 C-34,-8 -34,32 -30,148 C-28,172 16,172 18,148 C22,32 16,-16 -22,-16 Z" fill="url(#halftoneLight)"/>
+              <g transform="translate(-4,154)">
+                <g id="hwrLE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+                  <rect x="-24" y="122" width="48" height="20" rx="4" fill="url(#hwrGold)" stroke="#08090d" stroke-width="4"/>
+                  <g transform="translate(0,148)">
+                    <path d="M-24,-10 C-30,18 -26,48 -6,58 C12,66 30,52 28,22 C26,2 20,-10 0,-10 Z" fill="url(#hwrSkin)" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#e2e8f0" stroke="#08090d" stroke-width="4" opacity=".65"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="-4" cy="0" r="26" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(134,-92)">
+            <g id="hwrRS">
+              <path d="M22,-16 C34,-8 34,32 30,148 C28,172 -16,172 -18,148 C-22,32 -16,-16 22,-16 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+              <path d="M22,-16 C34,-8 34,32 30,148 C28,172 -16,172 -18,148 C-22,32 -16,-16 22,-16 Z" fill="url(#halftoneLight)"/>
+              <g transform="translate(4,154)">
+                <g id="hwrRE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+                  <rect x="-24" y="122" width="48" height="20" rx="4" fill="url(#hwrGold)" stroke="#08090d" stroke-width="4"/>
+                  <g transform="translate(0,148)">
+                    <path d="M24,-10 C30,18 26,48 6,58 C-12,66 -30,52 -28,22 C-26,2 -20,-10 0,-10 Z" fill="url(#hwrSkin)" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                    <g id="hwrPowerFx" transform="translate(0,18)" opacity="1">
+                      <circle cx="0" cy="0" r="84" fill="url(#hwrTempGlow)" filter="url(#glowBlur)"/>
+                      <circle cx="0" cy="0" r="24" fill="#dc2626" stroke="#08090d" stroke-width="5"/>
+                      <ellipse cx="10" cy="-26" rx="10" ry="5" fill="#16a34a" stroke="#08090d" stroke-width="3" transform="rotate(-24 10 -26)"/>
+                      <circle cx="-8" cy="-8" r="5" fill="#fca5a5" opacity=".75"/>
+                    </g>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#e2e8f0" stroke="#08090d" stroke-width="4" opacity=".65"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="4" cy="0" r="26" fill="url(#hwrPlum)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(0,-145)">
+            <g id="hwrHead">
+              <path d="M-36,-16 L36,-16 L42,20 C16,28 -16,28 -42,20 Z" fill="url(#hwrSkin)" stroke="#08090d" stroke-width="7"/>
+              <path d="M-76,-160 C-76,-220 76,-220 76,-160 L70,-44 C58,-10 26,8 0,8 C-26,8 -58,-10 -70,-44 Z" fill="url(#hwrSkin)" stroke="#08090d" stroke-width="8"/>
+              <path d="M-78,-154 C-80,-228 80,-228 78,-154 C46,-178 -46,-178 -78,-154 Z" fill="#0f172a" stroke="#08090d" stroke-width="7"/>
+              <path d="M-50,-122 C-38,-132 -22,-130 -12,-120 M12,-120 C22,-130 38,-132 50,-122" fill="none" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/>
+              <ellipse cx="-30" cy="-102" rx="14" ry="8.5" fill="#ffffff" stroke="#08090d" stroke-width="4"/><circle cx="-30" cy="-102" r="5" fill="#1e1b18"/>
+              <ellipse cx="30" cy="-102" rx="14" ry="8.5" fill="#ffffff" stroke="#08090d" stroke-width="4"/><circle cx="30" cy="-102" r="5" fill="#1e1b18"/>
+              <path d="M0,-94 L-5,-64 L5,-58" fill="none" stroke="#08090d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-66,-68 C-56,-14 56,-14 66,-68 L62,-32 C42,6 -42,6 -62,-32 Z" fill="#0f172a"/>
+              <path d="M-26,-48 C-10,-54 10,-54 26,-48" fill="none" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+              <path d="M-18,-36 Q2,-24 20,-38" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 2. LOKI (GOD OF STORIES) RIG -->
+        <g id="lokiRig" opacity="0">
+          <path d="M-160,-125 C-225,85 -270,380 -295,695 L295,695 C270,380 225,85 160,-125 Z" fill="#064e3b" stroke="#08090d" stroke-width="9"/>
+          <path d="M-154,-115 C-214,90 -256,380 -282,685" fill="none" stroke="#facc15" stroke-width="4" opacity=".65"/>
+          <rect x="-106" y="340" width="84" height="350" rx="26" fill="#0f172a" stroke="#08090d" stroke-width="8"/>
+          <rect x="22" y="340" width="84" height="350" rx="26" fill="#0f172a" stroke="#08090d" stroke-width="8"/>
+          <path d="M-106,520 L-22,520 L-22,680 L-106,680 Z" fill="#14532d" stroke="#08090d" stroke-width="8"/>
+          <path d="M22,520 L106,520 L106,680 L22,680 Z" fill="#14532d" stroke="#08090d" stroke-width="8"/>
+          <g id="lokiTorso">
+            <path d="M-128,200 L128,200 L144,440 C48,465 -48,465 -144,440 Z" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+            <path d="M-128,200 L128,200 L144,440 C48,465 -48,465 -144,440 Z" fill="url(#halftoneDark)"/>
+            <path d="M-136,-125 L136,-125 L128,208 L-128,208 Z" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+            <path d="M-136,-125 L136,-125 L128,208 L-128,208 Z" fill="url(#halftoneDark)"/>
+            <path d="M-74,-125 L-38,168 M74,-125 L38,168 M-132,168 L132,168" stroke="url(#lokiGold)" stroke-width="10" stroke-linecap="round"/>
+            <polygon points="0,-62 28,-12 0,44 -28,-12" fill="url(#lokiGold)" stroke="#08090d" stroke-width="6"/>
+            <rect x="-134" y="166" width="268" height="44" rx="10" fill="#1e293b" stroke="#08090d" stroke-width="8"/>
+            <rect x="-34" y="158" width="68" height="60" rx="10" fill="url(#lokiGold)" stroke="#08090d" stroke-width="6"/>
+          </g>
+          <g transform="translate(-134,-92)">
+            <g id="lokiLS">
+              <path d="M-22,-16 C-34,-8 -34,32 -30,148 C-28,172 16,172 18,148 C22,32 16,-16 -22,-16 Z" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+              <path d="M-22,-16 C-34,-8 -34,32 -30,148 C-28,172 16,172 18,148 C22,32 16,-16 -22,-16 Z" fill="url(#halftoneLight)"/>
+              <g transform="translate(-4,154)">
+                <g id="lokiLE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="#1e293b" stroke="#08090d" stroke-width="8"/>
+                  <g transform="translate(0,148)">
+                    <path d="M-24,-10 C-30,18 -26,48 -6,58 C12,66 30,52 28,22 C26,2 20,-10 0,-10 Z" fill="#f5d0b5" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                    <g class="lokiFX" transform="translate(0,20)" opacity="0"><circle cx="0" cy="0" r="88" fill="url(#lokiTimelineGlow)" filter="url(#glowBlur)"/><path d="M0,0 C-40,-80 30,-150 -20,-230 M0,0 C30,-70 70,-130 50,-210" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/></g>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#e2e8f0" stroke="#08090d" stroke-width="4" opacity=".65"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="-4" cy="0" r="26" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(134,-92)">
+            <g id="lokiRS">
+              <path d="M22,-16 C34,-8 34,32 30,148 C28,172 -16,172 -18,148 C-22,32 -16,-16 22,-16 Z" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+              <path d="M22,-16 C34,-8 34,32 30,148 C28,172 -16,172 -18,148 C-22,32 -16,-16 22,-16 Z" fill="url(#halftoneLight)"/>
+              <g transform="translate(4,154)">
+                <g id="lokiRE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="#1e293b" stroke="#08090d" stroke-width="8"/>
+                  <g transform="translate(0,148)">
+                    <path d="M24,-10 C30,18 26,48 6,58 C-12,66 -30,52 -28,22 C-26,2 -20,-10 0,-10 Z" fill="#f5d0b5" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                    <g class="lokiFX" transform="translate(0,20)" opacity="0"><circle cx="0" cy="0" r="88" fill="url(#lokiTimelineGlow)" filter="url(#glowBlur)"/><path d="M0,0 C40,-80 -30,-150 20,-230 M0,0 C-30,-70 -70,-130 -50,-210" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/></g>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#e2e8f0" stroke="#08090d" stroke-width="4" opacity=".65"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="4" cy="0" r="26" fill="url(#lokiGreen)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(0,-145)">
+            <g id="lokiHead">
+              <path d="M-92,-130 C-108,-60 -106,12 -74,40 L74,40 C106,12 108,-60 92,-130 Z" fill="#0f172a" stroke="#08090d" stroke-width="8"/>
+              <path d="M-74,-162 C-74,-215 74,-215 74,-162 L68,-54 C60,-20 26,0 0,0 C-26,0 -60,-20 -68,-54 Z" fill="#f5d0b5" stroke="#08090d" stroke-width="8"/>
+              <path d="M-78,-154 C-78,-222 78,-222 78,-154 C46,-172 16,-176 0,-168 C-26,-178 -52,-172 -78,-154 Z" fill="#0f172a" stroke="#08090d" stroke-width="7"/>
+              <path d="M-76,-154 L76,-154 L86,-192 L-86,-192 Z" fill="url(#lokiGold)" stroke="#08090d" stroke-width="7"/>
+              <path d="M-56,-190 C-102,-238 -124,-340 -68,-392 C-78,-335 -60,-265 -26,-190 Z" fill="url(#lokiGold)" stroke="#08090d" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M56,-190 C102,-238 124,-340 68,-392 C78,-335 60,-265 26,-190 Z" fill="url(#lokiGold)" stroke="#08090d" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M-48,-126 L-18,-118 M18,-118 L48,-126" stroke="#08090d" stroke-width="5.5" stroke-linecap="round"/>
+              <ellipse cx="-32" cy="-104" rx="12" ry="7" fill="#ffffff" stroke="#08090d" stroke-width="4"/><circle cx="-32" cy="-104" r="4.5" fill="#16a34a"/>
+              <ellipse cx="32" cy="-104" rx="12" ry="7" fill="#ffffff" stroke="#08090d" stroke-width="4"/><circle cx="32" cy="-104" r="4.5" fill="#16a34a"/>
+              <path d="M-20,-46 Q4,-34 24,-50" fill="none" stroke="#08090d" stroke-width="5.5" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- 3. DOCTOR DOOM RIG (Avengers: Doomsday cliffhanger!) -->
+        <g id="doomRig" opacity="0">
+          <path d="M-165,-125 C-230,80 -275,380 -300,695 L300,695 C275,380 230,80 165,-125 Z" fill="#0c301b" stroke="#08090d" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M-162,-115 C-224,90 -266,380 -290,685" fill="none" stroke="#facc15" stroke-width="4" opacity=".65"/>
+          <rect x="-112" y="340" width="90" height="350" rx="26" fill="#1b2430" stroke="#08090d" stroke-width="8"/>
+          <rect x="22" y="340" width="90" height="350" rx="26" fill="#1b2430" stroke="#08090d" stroke-width="8"/>
+          <ellipse cx="-67" cy="468" rx="44" ry="30" fill="#334155" stroke="#08090d" stroke-width="7"/>
+          <ellipse cx="67" cy="468" rx="44" ry="30" fill="#334155" stroke="#08090d" stroke-width="7"/>
+          <g id="doomTorso">
+            <path d="M-132,205 L132,205 L146,420 C50,442 -50,442 -146,420 Z" fill="url(#doomTunic)" stroke="#08090d" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M-132,205 L132,205 L146,420 C50,442 -50,442 -146,420 Z" fill="url(#halftoneDark)"/>
+            <path d="M-140,-125 L140,-125 L132,215 L-132,215 Z" fill="url(#doomTunic)" stroke="#08090d" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M-140,-125 L140,-125 L132,215 L-132,215 Z" fill="url(#halftoneDark)"/>
+            <rect x="-138" y="168" width="276" height="48" rx="10" fill="#7c4a2d" stroke="#08090d" stroke-width="8"/>
+            <rect x="-40" y="158" width="80" height="68" rx="10" fill="#facc15" stroke="#08090d" stroke-width="7"/>
+            <rect x="-18" y="177" width="36" height="30" rx="4" fill="#92400e" stroke="#08090d" stroke-width="5"/>
+            <path d="M-84,-108 Q0,-64 84,-108" fill="none" stroke="#eab308" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="-88" cy="-110" r="22" fill="#facc15" stroke="#08090d" stroke-width="6"/>
+            <circle cx="88" cy="-110" r="22" fill="#facc15" stroke="#08090d" stroke-width="6"/>
+          </g>
+          <g transform="translate(-134,-92)">
+            <g id="doomLS">
+              <path d="M-22,-16 C-34,-8 -34,32 -30,148 C-28,172 16,172 18,148 C22,32 16,-16 -22,-16 Z" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+              <g transform="translate(-4,154)">
+                <g id="doomLE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+                  <g transform="translate(0,148)">
+                    <path d="M-24,-10 C-30,18 -26,48 -6,58 C12,66 30,52 28,22 C26,2 20,-10 0,-10 Z" fill="#64748b" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#cbd5e1" stroke="#08090d" stroke-width="4"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="-4" cy="0" r="26" fill="url(#doomSteel)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(134,-92)">
+            <g id="doomRS">
+              <path d="M22,-16 C34,-8 34,32 30,148 C28,172 -16,172 -18,148 C-22,32 -16,-16 22,-16 Z" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+              <g transform="translate(4,154)">
+                <g id="doomRE">
+                  <path d="M-22,4 L22,4 L26,136 C26,158 -26,158 -26,136 Z" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+                  <g transform="translate(0,148)">
+                    <path d="M24,-10 C30,18 26,48 6,58 C-12,66 -30,52 -28,22 C-26,2 -20,-10 0,-10 Z" fill="#64748b" stroke="#08090d" stroke-width="7"/>
+                    <path d="M-12,24 L-12,50 M0,26 L0,54 M12,24 L12,50" stroke="#08090d" stroke-width="4" stroke-linecap="round"/>
+                    <g id="doomFX" transform="translate(0,22)" opacity="1"><circle cx="0" cy="0" r="95" fill="url(#doomOrb)" filter="url(#glowBlur)"/><circle cx="0" cy="0" r="34" fill="#fef08a"/><circle cx="0" cy="0" r="58" fill="none" stroke="#3cf2a0" stroke-width="4" stroke-dasharray="10 8"/></g>
+                  </g>
+                  <circle cx="0" cy="0" r="28" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+                  <circle cx="0" cy="0" r="14" fill="#cbd5e1" stroke="#08090d" stroke-width="4"/>
+                  <circle cx="0" cy="0" r="4" fill="#08090d"/>
+                </g>
+              </g>
+              <circle cx="4" cy="0" r="26" fill="url(#doomSteel)" stroke="#08090d" stroke-width="7"/>
+            </g>
+          </g>
+          <g transform="translate(0,-145)">
+            <g id="doomHead">
+              <path d="M-156,38 C-170,-155 -114,-276 0,-286 C114,-276 170,-155 156,38 C110,64 -110,64 -156,38 Z" fill="url(#doomCloak)" stroke="#08090d" stroke-width="9" stroke-linejoin="round"/>
+              <path d="M-156,38 C-170,-155 -114,-276 0,-286 C114,-276 170,-155 156,38 C110,64 -110,64 -156,38 Z" fill="url(#halftoneDark)"/>
+              <path d="M-140,24 C-150,-145 -100,-254 -2,-266" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" opacity=".82"/>
+              <ellipse cx="0" cy="-98" rx="120" ry="142" fill="#070a0d" stroke="#08090d" stroke-width="6"/>
+              <g transform="translate(0,-92)">
+                <circle cx="0" cy="0" r="104" fill="url(#doomSteel)" stroke="#08090d" stroke-width="8"/>
+                <circle cx="0" cy="0" r="104" fill="url(#halftoneLight)"/>
+                <path d="M-90,-38 Q0,-56 90,-38 M-94,12 L-22,22 M94,12 L22,22" fill="none" stroke="#08090d" stroke-width="5" stroke-linecap="round"/>
+                <polygon points="-14,-44 14,-44 18,34 -18,34" fill="#94a3b8" stroke="#08090d" stroke-width="5" stroke-linejoin="round"/>
+                <rect x="-42" y="48" width="84" height="34" rx="7" fill="#1e293b" stroke="#08090d" stroke-width="5"/>
+                <line x1="-26" y1="50" x2="-26" y2="80" stroke="#94a3b8" stroke-width="4"/><line x1="-13" y1="50" x2="-13" y2="80" stroke="#94a3b8" stroke-width="4"/><line x1="0" y1="50" x2="0" y2="80" stroke="#94a3b8" stroke-width="4"/><line x1="13" y1="50" x2="13" y2="80" stroke="#94a3b8" stroke-width="4"/><line x1="26" y1="50" x2="26" y2="80" stroke="#94a3b8" stroke-width="4"/>
+                <polygon points="-66,-26 -20,-19 -24,-5 -62,-9" fill="#0b0d14"/><polygon points="66,-26 20,-19 24,-5 62,-9" fill="#0b0d14"/>
+                <polygon points="-60,-23 -25,-18 -28,-8 -57,-11" fill="#4ade80"/><polygon points="60,-23 25,-18 28,-8 57,-11" fill="#4ade80"/>
+              </g>
+            </g>
+          </g>
+        </g>
+
+      </g>
+
+      <!-- Foreground parallax bokeh dust + Loom shatter sparks -->
+      <g id="fgParticles"></g>
+      <g id="loomSparks" transform="translate(540,700)" opacity="0"></g>
+    </svg>
+  </div>
+
+  <!-- OVERLAY UI OUTSIDE CAMERA RIG -->
+  <div id="boomFlash"></div>
+  <div id="scrim"></div>
+  <div class="handle">@akucintamarvel.id</div>
+  <div id="seriesBadge">ARSIP TVA • PART 2</div>
+  <div id="kontrolCallout" class="callout">KONTROL MUTLAK</div>
+  <div id="kebebasanCallout" class="callout">KEBEBASAN</div>
+  <div id="loomCallout" class="callout">TEMPORAL LOOM OVERLOAD!</div>
+  <div id="duelBadgeWrap">
+    <span class="duelPill duelLeft">KONTROL</span>
+    <span class="duelVs">VS</span>
+    <span class="duelPill duelRight">KEBEBASAN</span>
+  </div>
+  <div id="opsi3Callout" class="callout">OPSI KETIGA!</div>
+  <div id="godCallout" class="callout">GOD OF STORIES</div>
+  <div id="doomCallout" class="callout">AVENGERS: DOOMSDAY</div>
+  <div id="part3Callout" class="callout">LANJUT PART 3 →</div>
+  <div id="captions"></div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(function () {
+const SPEC = __SPEC__;
+const DUR = parseFloat(document.getElementById('root').dataset.duration || '70.0');
+const gsap = window.gsap;
+const tl = gsap.timeline({ paused: true });
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+// 1. God rays & diagonal volumetric light shafts
+const rg = document.getElementById('godRays');
+for (let i = 0; i < 24; i++) {
+  const a = (i * 15) * (Math.PI / 180);
+  const spread = (i % 3 === 0 ? 5.6 : 2.8) * (Math.PI / 180);
+  const r = 1120;
+  const x1 = Math.cos(a - spread) * r, y1 = Math.sin(a - spread) * r;
+  const x2 = Math.cos(a + spread) * r, y2 = Math.sin(a + spread) * r;
+  svgEl('polygon', {
+    points: `0,0 ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`,
+    fill: i % 2 === 0 ? '#fde68a' : '#4ade80',
+    opacity: i % 3 === 0 ? '.34' : '.18'
+  }, rg);
+}
+tl.to('#godRays', { rotation: 98, transformOrigin: '0px 0px', duration: DUR, ease: 'none' }, 0);
+tl.to('.shaftBeam', { x: 115, duration: 5.4, yoyo: true, repeat: 13, stagger: 0.42, ease: 'sine.inOut' }, 0);
+
+// 2. Layered Time-Sand motes (62 mid + 22 foreground bokeh + 18 Loom shatter sparks)
+let seed = 91;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const pg = document.getElementById('particles');
+for (let i = 0; i < 62; i++) {
+  const px = 40 + rnd() * 1000, py = 260 + rnd() * 1380;
+  const col = i % 3 === 0 ? '#e9d5ff' : (i % 2 === 0 ? '#fef08a' : '#fb923c');
+  const c = svgEl('circle', { class: 'sandP', cx: px.toFixed(1), cy: py.toFixed(1), r: (2.0 + rnd() * 2.8).toFixed(1), fill: col, opacity: (.38 + rnd() * .48).toFixed(2) }, pg);
+  tl.to(c, { x: (rnd() - 0.5) * 140, y: -(140 + rnd() * 210), opacity: 0, duration: 3.2 + rnd() * 2.6, repeat: 22, ease: 'power1.out' }, rnd() * 3.0);
+}
+
+const fg = document.getElementById('fgParticles');
+for (let i = 0; i < 22; i++) {
+  const px = 60 + rnd() * 960, py = 300 + rnd() * 1320;
+  const b = svgEl('circle', { class: 'sandP', cx: px.toFixed(1), cy: py.toFixed(1), r: (5.5 + rnd() * 6.5).toFixed(1), fill: i % 2 === 0 ? '#fde68a' : '#86efac', filter: 'url(#softBlur)', opacity: (.22 + rnd() * .28).toFixed(2) }, fg);
+  tl.to(b, { x: (rnd() - 0.5) * 180, y: -(180 + rnd() * 220), opacity: 0, duration: 4.5 + rnd() * 3.0, repeat: 15, ease: 'sine.out' }, rnd() * 3.5);
+}
+
+// Mood color shifts for Time-Sand particles
+tl.to('.sandP', { fill: '#86efac', duration: 0.6 }, 3.0);
+tl.to('.sandP', { fill: '#fb923c', duration: 0.6 }, 8.0);
+tl.to('.sandP', { fill: '#f87171', duration: 0.5 }, 12.2);
+tl.to('.sandP', { fill: '#e9d5ff', duration: 0.6 }, 22.0);
+tl.to('.sandP', { fill: '#4ade80', duration: 0.7 }, 32.0);
+tl.to('.sandP', { fill: '#fef08a', duration: 0.7 }, 47.0);
+tl.to('.sandP', { fill: '#3cf2a0', duration: 0.6 }, 61.5);
+
+// 18 Explosive Loom Shatter Sparks at 43.2s
+const sp = document.getElementById('loomSparks');
+for (let i = 0; i < 18; i++) {
+  const ang = (i / 18) * Math.PI * 2;
+  const dist = 220 + rnd() * 200;
+  const line = svgEl('line', {
+    x1: '0', y1: '0',
+    x2: (Math.cos(ang) * 52).toFixed(1),
+    y2: (Math.sin(ang) * 52).toFixed(1),
+    stroke: i % 2 === 0 ? '#4ade80' : '#fef08a',
+    strokeWidth: '6.5',
+    strokeLinecap: 'round'
+  }, sp);
+  tl.to(line, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, opacity: 0, duration: 0.65, ease: 'power3.out' }, 43.2);
+}
+tl.set('#loomSparks', { opacity: 1 }, 43.2);
+tl.to('#loomSparks', { opacity: 0, duration: 0.15 }, 43.9);
+
+// 3. Backgrounds Ken Burns & Crossfades (scale >= 1.08 prevents black edges on pan/shake)
+tl.fromTo('.bgLayer', { scale: 1.08, y: 0 }, { scale: 1.18, y: -26, duration: DUR, ease: 'none' }, 0);
+tl.to('#bgCitadel', { opacity: 0, duration: 0.5 }, 2.8);
+tl.to('#bgYggdrasil', { opacity: 1, duration: 0.5 }, 2.8);
+tl.to('#bgYggdrasil', { opacity: 0, duration: 0.5 }, 7.7);
+tl.to('#bgTVA', { opacity: 1, duration: 0.5 }, 7.7);
+tl.to('#bgTVA', { opacity: 0, duration: 0.45 }, 12.0);
+tl.to('#bgLoom', { opacity: 1, duration: 0.45 }, 12.0);
+tl.to('#bgLoom', { opacity: 0, duration: 0.55 }, 21.8);
+tl.to('#bgCitadel', { opacity: 1, duration: 0.55 }, 21.8);
+tl.to('#bgCitadel', { opacity: 0, duration: 0.45 }, 42.3);
+tl.to('#bgLoom', { opacity: 1, duration: 0.45 }, 42.3);
+tl.to('#bgLoom', { opacity: 0, duration: 0.65 }, 46.7);
+tl.to('#bgYggdrasil', { opacity: 1, duration: 0.65 }, 46.7);
+tl.to('#bgYggdrasil', { opacity: 0, duration: 0.6 }, 60.2);
+tl.to('#bgCitadel', { opacity: 1, duration: 0.6 }, 60.2);
+
+// 4. Dynamic Cinematic Camera Movement (min scale >= 1.00)
+tl.fromTo('#cameraRig', { scale: 1.04, x: -8, y: 0 }, { scale: 1.12, x: 6, y: -6, duration: 2.7, ease: 'power1.inOut' }, 0);
+tl.to('#cameraRig', { scale: 1.01, x: -6, y: 4, duration: 4.8, ease: 'sine.inOut' }, 2.8);
+// CRT Overload push-in (7.8s - 12.0s)
+tl.to('#cameraRig', { scale: 1.12, x: 4, y: 18, duration: 4.1, ease: 'power1.inOut' }, 7.8);
+// Temporal Loom Overload Rumble Shake (12.1s - 16.0s)
+tl.to('#cameraRig', { scale: 1.08, x: -12, y: 8, duration: 0.1 }, 12.1);
+tl.to('#cameraRig', { scale: 1.12, x: 14, y: -9, duration: 0.1 }, 12.2);
+tl.to('#cameraRig', { scale: 1.10, x: -10, y: 7, duration: 0.1 }, 12.3);
+tl.to('#cameraRig', { scale: 1.04, x: 8, y: -6, duration: 3.4, ease: 'sine.inOut' }, 12.4);
+tl.to('#cameraRig', { scale: 1.10, x: -6, y: 4, duration: 5.8, ease: 'sine.inOut' }, 16.0);
+// Dilemma & Ideology Shift (21.9s - 42.3s)
+tl.to('#cameraRig', { scale: 1.02, x: 8, y: 0, duration: 9.8, ease: 'sine.inOut' }, 21.9);
+tl.to('#cameraRig', { scale: 1.11, x: -8, y: -8, duration: 10.3, ease: 'power1.inOut' }, 31.9);
+// Loom Shatter Shockwave Impact Shake (43.2s)
+tl.to('#cameraRig', { scale: 1.16, x: -16, y: 12, duration: 0.08 }, 43.2);
+tl.to('#cameraRig', { scale: 1.14, x: 16, y: -11, duration: 0.08 }, 43.28);
+tl.to('#cameraRig', { scale: 1.10, x: -10, y: 8, duration: 0.09 }, 43.36);
+tl.to('#cameraRig', { scale: 1.06, x: 0, y: 0, duration: 3.1, ease: 'power2.out' }, 43.45);
+// Epic Yggdrasil Dolly-Out Reveal (46.8s - 60.0s)
+tl.fromTo('#cameraRig', { scale: 1.15, x: 0, y: -16 }, { scale: 1.00, x: 0, y: 0, duration: 13.0, ease: 'power2.out' }, 46.8);
+// Dark Doomsday Cliffhanger Slow Push-In (60.2s - 70.0s)
+tl.to('#cameraRig', { scale: 1.12, x: 6, y: -8, duration: 9.7, ease: 'power1.inOut' }, 60.2);
+
+// 5. Native SVG Joint Driver Helper (never CSS rotation on SVG <g>!)
+function bindRig(prefix, init) {
+  const j = Object.assign({ ls: 12, le: -24, rs: -12, re: 24, headRot: 0, headY: 0, torsoY: 0, rigScale: 0.96, rigY: 20 }, init);
+  const g = (s) => document.getElementById(prefix + s);
+  const els = { ls: g('LS'), le: g('LE'), rs: g('RS'), re: g('RE'), head: g('Head'), torso: g('Torso'), rig: g('Rig') };
+  const apply = () => {
+    els.ls.setAttribute('transform', `rotate(${j.ls.toFixed(2)})`);
+    els.le.setAttribute('transform', `rotate(${j.le.toFixed(2)})`);
+    els.rs.setAttribute('transform', `rotate(${j.rs.toFixed(2)})`);
+    els.re.setAttribute('transform', `rotate(${j.re.toFixed(2)})`);
+    els.head.setAttribute('transform', `translate(0,${j.headY.toFixed(2)}) rotate(${j.headRot.toFixed(2)})`);
+    els.torso.setAttribute('transform', `translate(0,${j.torsoY.toFixed(2)})`);
+    els.rig.setAttribute('transform', `translate(0,${j.rigY.toFixed(2)}) scale(${j.rigScale.toFixed(4)})`);
+  };
+  apply();
+  return { j, apply };
+}
+
+const hwr = bindRig('hwr', { ls: 16, le: -28, rs: -108, re: -24, rigScale: 0.98, rigY: 8 });
+const loki = bindRig('loki', { ls: 14, le: -32, rs: -14, re: 32, rigScale: 0.91, rigY: 36 });
+const doom = bindRig('doom', { ls: 16, le: -26, rs: -116, re: -24, rigScale: 0.98, rigY: 12 });
+
+const monJ = { rot: 0, scale: 0.92, y: -14 };
+const monEl = document.getElementById('tvaMonitorRig');
+const applyMon = () => monEl.setAttribute('transform', `translate(0,${monJ.y.toFixed(2)}) scale(${monJ.scale.toFixed(4)}) rotate(${monJ.rot.toFixed(2)}, 0, -240)`);
+applyMon();
+
+// Breathing loops
+tl.to(hwr.j, { torsoY: -5, duration: 1.7, yoyo: true, repeat: 12, ease: 'sine.inOut', onUpdate: hwr.apply }, 0);
+tl.to(loki.j, { torsoY: -6, duration: 1.6, yoyo: true, repeat: 36, ease: 'sine.inOut', onUpdate: loki.apply }, 2.8);
+tl.to(doom.j, { torsoY: -5, duration: 1.6, yoyo: true, repeat: 5, ease: 'sine.inOut', onUpdate: doom.apply }, 60.5);
+
+// BEAT 1 (0.0 - 7.8s): Hook Kang (KONTROL) vs Loki (KEBEBASAN)
+tl.set('#kontrolCallout', { visibility: 'visible' }, 0.4);
+tl.fromTo('#kontrolCallout', { scale: 0, rotation: -5 }, { scale: 1, rotation: -2, duration: 0.3, ease: 'back.out(2.2)' }, 0.4);
+tl.to('#kontrolCallout', { scale: 0, opacity: 0, duration: 0.22 }, 2.55);
+
+tl.to('#hwrRig', { opacity: 0, duration: 0.35 }, 2.75);
+tl.to('#lokiRig', { opacity: 1, duration: 0.4 }, 2.9);
+tl.to('.lokiFX', { opacity: 0.6, duration: 0.5 }, 3.1);
+tl.to(loki.j, { ls: 36, le: -24, rs: -36, re: 24, headRot: 3, headY: 4, duration: 1.0, ease: 'power2.out', onUpdate: loki.apply }, 3.0);
+tl.set('#kebebasanCallout', { visibility: 'visible' }, 3.6);
+tl.fromTo('#kebebasanCallout', { scale: 0, rotation: 5 }, { scale: 1, rotation: 0, duration: 0.32, ease: 'back.out(2.2)' }, 3.6);
+tl.to('#kebebasanCallout', { scale: 0, opacity: 0, duration: 0.22 }, 7.45);
+
+// BEAT 2A (7.8 - 12.1s): Retro TVA CRT Monitor Branch Overload
+tl.to('#lokiRig', { opacity: 0, duration: 0.3 }, 7.65);
+tl.to('#tvaMonitorRig', { opacity: 1, duration: 0.35 }, 7.8);
+tl.to(monJ, { scale: 1.0, y: 0, rot: -1.4, duration: 1.4, ease: 'power2.out', onUpdate: applyMon }, 7.8);
+tl.to(monJ, { rot: 1.4, duration: 1.8, yoyo: true, repeat: 1, ease: 'sine.inOut', onUpdate: applyMon }, 9.2);
+tl.to('.crtBranch', { strokeDashoffset: 0, duration: 1.2, stagger: 0.14, ease: 'power2.out' }, 8.1);
+tl.to('#crtAlertGlow', { opacity: 0.95, duration: 0.32, yoyo: true, repeat: 8 }, 8.6);
+tl.to('#crtLed', { opacity: 1, duration: 0.2, yoyo: true, repeat: 12 }, 8.6);
+tl.to('#tvaMonitorRig', { opacity: 0, duration: 0.3 }, 11.95);
+
+// BEAT 2B (12.1 - 21.9s): Temporal Loom Overload Explosion + Kang's 1-Timeline Cage
+tl.to('#moodOverlay', { opacity: 0.58, duration: 0.4 }, 12.1);
+tl.to('#boomFlash', { opacity: 0.85, duration: 0.16 }, 12.15);
+tl.to('#boomFlash', { opacity: 0, duration: 0.55 }, 12.32);
+tl.set('#loomCallout', { visibility: 'visible' }, 12.6);
+tl.fromTo('#loomCallout', { scale: 0, rotation: -6 }, { scale: 1, rotation: -2, duration: 0.32, ease: 'back.out(2.3)' }, 12.6);
+tl.to('#loomCallout', { scale: 0, opacity: 0, duration: 0.25 }, 15.8);
+
+tl.to('#sacredGroup', { opacity: 1, duration: 0.4 }, 16.4);
+tl.to('#hwrRig', { opacity: 1, duration: 0.4 }, 16.8);
+tl.to(hwr.j, { ls: 12, le: -28, rs: -102, re: -24, headRot: -3, headY: 0, duration: 0.8, ease: 'power2.out', onUpdate: hwr.apply }, 16.9);
+
+// BEAT 3 (21.9 - 31.8s): Impossible Dilemma (KONTROL vs KEBEBASAN)
+tl.to('#hwrRig', { opacity: 0, duration: 0.35 }, 21.75);
+tl.to('#moodOverlay', { opacity: 0.28, duration: 0.6 }, 21.9);
+tl.to('#lokiRig', { opacity: 1, duration: 0.45 }, 22.0);
+tl.to('.lokiFX', { opacity: 0, duration: 0.3 }, 22.0);
+tl.to(loki.j, { ls: 12, le: -42, rs: -12, re: 42, headRot: 7, headY: 14, rigScale: 0.90, rigY: 42, duration: 0.85, ease: 'power2.inOut', onUpdate: loki.apply }, 22.1);
+tl.to('#duelBadgeWrap', { opacity: 1, duration: 0.4 }, 25.0);
+tl.to('#duelBadgeWrap', { opacity: 0, duration: 0.35 }, 31.4);
+
+// BEAT 4 (31.8 - 42.4s): Loki Chooses the Third Option (OPSI KETIGA!)
+tl.to('#greenOverlay', { opacity: 0.35, duration: 0.6 }, 31.9);
+tl.to(loki.j, { headRot: -2, headY: -4, ls: 24, le: -28, rs: -106, re: -22, rigScale: 0.93, rigY: 32, duration: 0.75, ease: 'back.out(1.4)', onUpdate: loki.apply }, 32.0);
+tl.to('.lokiFX', { opacity: 0.95, duration: 0.5 }, 32.3);
+tl.set('#opsi3Callout', { visibility: 'visible' }, 32.3);
+tl.fromTo('#opsi3Callout', { scale: 0, rotation: 6 }, { scale: 1.04, rotation: 0, duration: 0.34, ease: 'back.out(2.3)' }, 32.3);
+tl.to('#opsi3Callout', { scale: 0, opacity: 0, duration: 0.25 }, 36.2);
+tl.to(loki.j, { ls: 56, le: -34, rs: -112, re: -18, duration: 1.2, ease: 'sine.inOut', onUpdate: loki.apply }, 37.8);
+
+// BEAT 5 (42.4 - 60.0s): Shattering the Temporal Loom -> Becoming God of Stories (Yggdrasil!)
+tl.to('#sacredGroup', { opacity: 0, duration: 0.3 }, 42.5);
+tl.to(loki.j, { ls: 112, le: -18, rs: -112, re: 18, rigScale: 0.95, rigY: 26, headRot: 0, headY: -6, duration: 0.5, ease: 'back.out(1.8)', onUpdate: loki.apply }, 42.9);
+tl.to('#boomFlash', { opacity: 0.96, duration: 0.14 }, 43.2);
+tl.to('#boomFlash', { opacity: 0, duration: 0.65 }, 43.36);
+
+// Yggdrasil Blooms (46.8s - 60.0s)
+tl.to('#greenOverlay', { opacity: 0.45, duration: 0.6 }, 46.8);
+tl.to('#yggdrasilStrands', { opacity: 1, duration: 0.8 }, 47.0);
+tl.to(loki.j, { ls: 108, le: -20, rs: -108, re: 20, rigScale: 0.92, rigY: 34, duration: 0.9, ease: 'power2.out', onUpdate: loki.apply }, 47.0);
+tl.set('#godCallout', { visibility: 'visible' }, 49.4);
+tl.fromTo('#godCallout', { scale: 0, rotation: -5 }, { scale: 1.05, rotation: 0, duration: 0.36, ease: 'back.out(2.3)' }, 49.4);
+tl.to('#godCallout', { scale: 0, opacity: 0, duration: 0.25 }, 53.0);
+
+// Solemn eternal loneliness on the throne of time (53.3s - 59.8s)
+tl.to('#yggdrasilStrands', { opacity: 0.55, duration: 0.8 }, 53.3);
+tl.to(loki.j, { ls: 20, le: -32, rs: -20, re: 32, headRot: 4, headY: 8, rigScale: 0.91, rigY: 38, duration: 1.2, ease: 'power2.inOut', onUpdate: loki.apply }, 53.4);
+
+// BEAT 6 (60.0 - 70.0s): Dark Cliffhanger — Avengers: Doomsday (Doctor Doom!)
+tl.to('#yggdrasilStrands', { opacity: 0, duration: 0.4 }, 60.0);
+tl.to('#lokiRig', { opacity: 0, duration: 0.45 }, 60.1);
+tl.to('#greenOverlay', { opacity: 0.22, duration: 0.5 }, 60.2);
+tl.to('#moodOverlay', { opacity: 0.52, duration: 0.6 }, 60.3);
+tl.to('#doomRig', { opacity: 1, duration: 0.55 }, 62.6);
+tl.to(doom.j, { rigScale: 1.02, rigY: 2, rs: -118, re: -22, ls: 20, le: -26, headRot: -2, headY: -4, duration: 0.9, ease: 'back.out(1.4)', onUpdate: doom.apply }, 62.7);
+tl.set('#doomCallout', { visibility: 'visible' }, 65.0);
+tl.fromTo('#doomCallout', { scale: 0, rotation: -6 }, { scale: 1.05, rotation: -2, duration: 0.34, ease: 'back.out(2.4)' }, 65.0);
+tl.to('#doomCallout', { scale: 0, opacity: 0, duration: 0.22 }, 67.85);
+tl.set('#part3Callout', { visibility: 'visible' }, 68.1);
+tl.fromTo('#part3Callout', { scale: 0, rotation: 5 }, { scale: 1, rotation: 0, duration: 0.34, ease: 'back.out(2.2)' }, 68.1);
+
+// 6. Seek-deterministic Word-by-Word Karaoke Captions
+const capBox = document.getElementById('captions');
+const pages = SPEC.captionPages || [];
+let lastPageKey = '';
+
+function renderCaptionsAtTime(t) {
+  const active = pages.find((p) => t >= p.start && t <= p.end);
+  if (!active) {
+    if (lastPageKey !== '') {
+      capBox.innerHTML = '';
+      lastPageKey = '';
+    }
+    return;
+  }
+  const key = String(active.start);
+  if (lastPageKey !== key) {
+    lastPageKey = key;
+    capBox.innerHTML = '';
+    (active.words || []).forEach((w, idx) => {
+      const span = document.createElement('span');
+      const isPink = w.highlight && /meledak|pruning|kejam|musnah|penjara|mustahil|menghancurkan|mengerikan|doomsday|membludak/i.test(w.text);
+      span.className = 'word' + (w.highlight ? (isPink ? ' pink' : ' hl') : '');
+      span.dataset.idx = String(idx);
+      span.textContent = w.text;
+      capBox.appendChild(span);
+    });
+  }
+  const spans = capBox.querySelectorAll('.word');
+  (active.words || []).forEach((w, idx) => {
+    const elW = spans[idx];
+    if (!elW) return;
+    const isSpoken = t >= w.start;
+    elW.classList.toggle('spoken', isSpoken);
+    if (isSpoken && t <= w.end + 0.08) {
+      const p = Math.min(1, Math.max(0, (t - w.start) / Math.max(0.06, w.end - w.start)));
+      const s = 1 + 0.09 * Math.sin(p * Math.PI);
+      elW.style.transform = `scale(${s.toFixed(3)})`;
+    } else {
+      elW.style.transform = 'scale(1)';
+    }
+  });
+}
+
+tl.eventCallback('onUpdate', () => renderCaptionsAtTime(tl.time()));
+renderCaptionsAtTime(0);
+
+tl.set({}, {}, DUR);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+})();
+</script>
+</body></html>

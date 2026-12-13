@@ -1,0 +1,20 @@
+{
+  "phrases": [
+    { "start": 0.0,  "end": 4.0,  "text": "Pernah mikir nggak, kenapa dulu di MCU nggak pernah ada multiverse,", "highlights": ["MCU", "multiverse"] },
+    { "start": 4.0,  "end": 6.8,  "text": "padahal sekarang cabangnya ada di mana-mana?", "highlights": ["cabangnya", "mana-mana"] },
+    { "start": 7.0,  "end": 12.6, "text": "Dulu, semua realitas dijaga ketat oleh satu organisasi rahasia bernama TVA.", "highlights": ["realitas", "TVA"] },
+    { "start": 13.0, "end": 18.6, "text": "Tugas mereka kelihatannya mulia. Menjaga satu garis waktu tunggal yang disebut Sacred Timeline.", "highlights": ["mulia", "Sacred", "Timeline"] },
+    { "start": 19.0, "end": 21.4, "text": "Tapi ada harga mengerikan di baliknya.", "highlights": ["harga", "mengerikan"] },
+    { "start": 21.5, "end": 26.5, "text": "Begitu ada seseorang melenceng sedikit saja dari takdirnya, muncul cabang semesta baru.", "highlights": ["melenceng", "cabang", "baru"] },
+    { "start": 26.7, "end": 30.2, "text": "Dan agen TVA langsung datang untuk menghapusnya.", "highlights": ["TVA", "menghapusnya"] },
+    { "start": 30.5, "end": 37.2, "text": "Bukan cuma orangnya yang hilang. Seluruh realitas di cabang itu dipangkas, atau di-prune, sampai musnah tak bersisa.", "highlights": ["di-prune", "dipangkas", "musnah"] },
+    { "start": 37.5, "end": 40.2, "text": "Miliaran nyawa lenyap dalam hitungan detik.", "highlights": ["Miliaran", "nyawa", "lenyap"] },
+    { "start": 40.5, "end": 46.8, "text": "Semua itu ternyata bukan demi kebaikan semesta, melainkan aturan mutlak satu orang. He Who Remains.", "highlights": ["He", "Who", "Remains", "mutlak"] },
+    { "start": 47.0, "end": 50.0, "text": "Varian Kang yang memenangkan Perang Multiverse pertama.", "highlights": ["Kang", "Perang", "Multiverse"] },
+    { "start": 50.3, "end": 52.8, "text": "Baginya, kebebasan berarti kekacauan.", "highlights": ["kebebasan", "kekacauan"] },
+    { "start": 53.0, "end": 59.8, "text": "Kalau satu cabang dibiarkan tumbuh, varian Kang lain yang jauh lebih kejam akan lahir dan menghancurkan segalanya.", "highlights": ["Kang", "kejam", "menghancurkan"] },
+    { "start": 60.2, "end": 63.6, "text": "Maka semua cabang harus mati sebelum sempat hidup.", "highlights": ["mati", "hidup"] },
+    { "start": 64.2, "end": 68.0, "text": "Sampai akhirnya, satu dewa penipu datang dan menolak aturan itu.", "highlights": ["dewa", "penipu", "menolak"] },
+    { "start": 68.1, "end": 69.4, "text": "Lanjut di Part 2.", "highlights": ["Part", "2"] }
+  ]
+}

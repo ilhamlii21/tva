@@ -1,0 +1,12 @@
+# Temporary render/build directories
+.work/
+
+# Video files (too large for standard GitHub repos)
+*.mp4
+*.mov
+*.mkv
+*.avi
+
+# OS junk files
+.DS_Store
+Thumbs.db

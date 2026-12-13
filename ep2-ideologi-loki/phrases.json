@@ -1,0 +1,18 @@
+{
+  "phrases": [
+    { "start": 0.0,  "end": 2.7,  "text": "Kang menghapus miliaran nyawa demi kedamaian.", "highlights": ["Kang", "miliaran", "kedamaian"] },
+    { "start": 3.2,  "end": 7.6,  "text": "Loki memilih kebalikannya, meski harus mengorbankan dirinya sendiri.", "highlights": ["Loki", "mengorbankan"] },
+    { "start": 8.0,  "end": 12.0, "text": "Setelah He Who Remains tewas, cabang waktu langsung membludak tak terkendali.", "highlights": ["He", "Who", "Remains", "membludak"] },
+    { "start": 12.2, "end": 15.8, "text": "Mesin raksasa TVA, Temporal Loom, mulai meledak.", "highlights": ["Temporal", "Loom", "meledak"] },
+    { "start": 16.0, "end": 21.8, "text": "Kenapa? Karena sejak awal, mesin itu memang sengaja dirancang Kang hanya muat untuk satu garis waktu.", "highlights": ["Kang", "satu", "garis", "waktu"] },
+    { "start": 22.0, "end": 24.8, "text": "Loki dipaksa memilih dua opsi mustahil.", "highlights": ["Loki", "mustahil"] },
+    { "start": 25.0, "end": 31.5, "text": "Bunuh Sylvie dan lanjutkan sistem pruning kejam milik Kang, atau biarkan seluruh realitas musnah tak bersisa.", "highlights": ["Sylvie", "pruning", "kejam", "musnah"] },
+    { "start": 32.0, "end": 37.5, "text": "Tapi Loki memilih opsi ketiga. Dia sadar, kedamaian tanpa kebebasan hanyalah penjara.", "highlights": ["opsi", "ketiga", "kebebasan", "penjara"] },
+    { "start": 38.0, "end": 42.2, "text": "Baginya, setiap cabang semesta berhak hidup dan menentukan nasibnya sendiri.", "highlights": ["hidup", "nasibnya"] },
+    { "start": 42.5, "end": 46.8, "text": "Maka Loki menghancurkan Temporal Loom, berjalan keluar ke ujung waktu,", "highlights": ["Loki", "menghancurkan", "Temporal", "Loom"] },
+    { "start": 47.0, "end": 53.0, "text": "dan menggenggam langsung seluruh cabang yang sekarat hingga mekar kembali menjadi pohon kosmik Yggdrasil.", "highlights": ["menggenggam", "Yggdrasil"] },
+    { "start": 53.3, "end": 59.8, "text": "Dewa penipu yang dulu terobsesi tahta, akhirnya memilih kesepian abadi demi menjaga kebebasan multiverse.", "highlights": ["tahta", "kesepian", "abadi", "kebebasan", "multiverse"] },
+    { "start": 60.2, "end": 67.8, "text": "Tapi keputusan mulia Loki ini punya satu konsekuensi mengerikan, yang bakal jadi pintu awal menuju Avengers: Doomsday.", "highlights": ["konsekuensi", "mengerikan", "Avengers:", "Doomsday"] },
+    { "start": 68.4, "end": 69.8, "text": "Lanjut di Part 3.", "highlights": ["Part", "3"] }
+  ]
+}
